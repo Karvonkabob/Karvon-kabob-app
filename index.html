@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarvonKabob Menyu</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f8f9fa; 
+            padding: 15px; 
+            margin: 0;
+            color: #333;
+        }
+        h2 { text-align: center; color: #d35400; }
+        .item { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 15px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+        .item-info b { font-size: 18px; display: block; }
+        .item-info span { color: #27ae60; font-weight: bold; }
+        button { 
+            background: #e67e22; 
+            color: white; 
+            border: none; 
+            padding: 10px 15px; 
+            border-radius: 10px; 
+            font-weight: bold; 
+            cursor: pointer;
+        }
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <h2>KarvonKabob Menyu</h2>
+
+    <div class="item">
+        <div class="item-info">
+            <b>Mol go'shti shashlik</b>
+            <span>25 000 so'm</span>
+        </div>
+        <button onclick="sendOrder('Mol shashlik', 25000)">Qo'shish</button>
+    </div>
+
+    <div class="item">
+        <div class="item-info">
+            <b>Qo'y go'shti shashlik</b>
+            <span>28 000 so'm</span>
+        </div>
+        <button onclick="sendOrder('Qo\'y shashlik', 28000)">Qo'shish</button>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Ilovani to'liq ekranga yoyish
+
+        function sendOrder(item, price) {
+            // Ma'lumotni JSON formatida tayyorlash
+            let data = {
+                product: item,
+                amount: price
+            };
+            
+            // Ma'lumotni Telegram bo'tga yuborish
+            tg.sendData(JSON.stringify(data));
+            tg.close(); // Ma'lumot ketgach, oynani yopish
+        }
+    </script>
+</body>
+</html>
