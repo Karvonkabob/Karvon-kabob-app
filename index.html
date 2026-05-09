@@ -3,75 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KarvonKabob Menyu</title>
+    <title>KarvonKabob Interaktiv Menyu</title>
+    <!-- Telegram Web App Scripti (SHART!) -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #f8f9fa; 
-            padding: 15px; 
-            margin: 0;
-            color: #333;
-        }
-        h2 { text-align: center; color: #d35400; }
-        .item { 
-            background: white; 
-            padding: 15px; 
-            border-radius: 15px; 
-            margin-bottom: 15px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
-        }
-        .item-info b { font-size: 18px; display: block; }
-        .item-info span { color: #27ae60; font-weight: bold; }
-        button { 
-            background: #e67e22; 
-            color: white; 
-            border: none; 
-            padding: 10px 15px; 
-            border-radius: 10px; 
-            font-weight: bold; 
-            cursor: pointer;
-        }
-        button:active { transform: scale(0.95); }
+        :root { --main-color: #e67e22; }
+        body { font-family: sans-serif; background: #f8f9fa; margin: 0; padding: 15px; padding-bottom: 80px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .card { background: white; border-radius: 15px; padding: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; position: relative; }
+        .card img { width: 100%; border-radius: 10px; height: 100px; object-fit: cover; }
+        .card h3 { font-size: 14px; margin: 10px 0 5px; }
+        .card p { color: var(--main-color); font-weight: bold; margin-bottom: 10px; }
+        .btn-add { background: var(--main-color); color: white; border: none; padding: 8px; border-radius: 10px; width: 100%; cursor: pointer; font-weight: bold; }
+        .badge { position: absolute; top: 5px; right: 5px; background: #2ecc71; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; display: none; }
     </style>
 </head>
 <body>
-    <h2>KarvonKabob Menyu</h2>
-
-    <div class="item">
-        <div class="item-info">
-            <b>Mol go'shti shashlik</b>
-            <span>25 000 so'm</span>
-        </div>
-        <button onclick="sendOrder('Mol shashlik', 25000)">Qo'shish</button>
+    <div class="header">
+        <h1>🔥 KarvonKabob</h1>
+        <p>Taom tanlang va buyurtma bering</p>
     </div>
 
-    <div class="item">
-        <div class="item-info">
-            <b>Qo'y go'shti shashlik</b>
-            <span>28 000 so'm</span>
+    <div class="menu-grid">
+        <div class="card">
+            <span id="badge-Qiymali" class="badge">0</span>
+            <img src="https://cp.lidor.uz/storage/products/93/shashlyk-iz-molotoy-govyadiny.jpg">
+            <h3>Qiymali shashlik</h3>
+            <p>20,000 so'm</p>
+            <button class="btn-add" onclick="addItem('Qiymali', 20000)">+ Qo'shish</button>
         </div>
-        <button onclick="sendOrder('Qo\'y shashlik', 28000)">Qo'shish</button>
+
+        <div class="card">
+            <span id="badge-Kuskovoy" class="badge">0</span>
+            <img src="https://cp.lidor.uz/storage/products/92/shashlyk-iz-govyadiny.jpg">
+            <h3>Kuskovoy shashlik</h3>
+            <p>20,000 so'm</p>
+            <button class="btn-add" onclick="addItem('Kuskovoy', 20000)">+ Qo'shish</button>
+        </div>
+
+        <div class="card">
+            <span id="badge-Non" class="badge">0</span>
+            <img src="https://povar.ru/uploads/f7/57/23/16/uzbekskaya_lepeshka_v_duhovke-579737.JPG">
+            <h3>Issiq non</h3>
+            <p>3,000 so'm</p>
+            <button class="btn-add" onclick="addItem('Non', 3000)">+ Qo'shish</button>
+        </div>
+
+        <div class="card">
+            <span id="badge-Choy" class="badge">0</span>
+            <img src="https://arbuz.uz/storage/catalog/product/6902d2c1-2675-11eb-811c-0cc47a544155.jpg">
+            <h3>Ko'k choy</h3>
+            <p>3,000 so'm</p>
+            <button class="btn-add" onclick="addItem('Choy', 3000)">+ Qo'shish</button>
+        </div>
     </div>
 
     <script>
         let tg = window.Telegram.WebApp;
         tg.expand(); // Ilovani to'liq ekranga yoyish
+        let cart = {};
 
-        function sendOrder(item, price) {
-            // Ma'lumotni JSON formatida tayyorlash
-            let data = {
-                product: item,
-                amount: price
-            };
+        function addItem(name, price) {
+            if (cart[name]) {
+                cart[name].count += 1;
+            } else {
+                cart[name] = { price: price, count: 1 };
+            }
             
-            // Ma'lumotni Telegram bo'tga yuborish
-            tg.sendData(JSON.stringify(data));
-            tg.close(); // Ma'lumot ketgach, oynani yopish
+            // Badge (soni) ni yangilash
+            let badge = document.getElementById('badge-' + name);
+            badge.innerText = cart[name].count;
+            badge.style.display = 'block';
+            
+            updateMainButton();
         }
+
+        function updateMainButton() {
+            let totalCount = Object.values(cart).reduce((sum, item) => sum + item.count, 0);
+            let totalPrice = Object.values(cart).reduce((sum, item) => sum + (item.price * item.count), 0);
+
+            if (totalCount > 0) {
+                tg.MainButton.setText(`SAVATDA: ${totalCount} ta (${totalPrice.toLocaleString()} so'm)`);
+                tg.MainButton.show();
+                tg.MainButton.setParams({ color: "#2ecc71" });
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        // Telegram pastki tugmasi bosilganda botga yuborish
+        tg.MainButton.onClick(() => {
+            let orderData = {
+                items: cart,
+                total_price: Object.values(cart).reduce((sum, item) => sum + (item.price * item.count), 0)
+            };
+            tg.sendData(JSON.stringify(orderData));
+        });
     </script>
 </body>
 </html>
